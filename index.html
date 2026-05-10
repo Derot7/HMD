@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Día Mamá</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #FFF9F6;
+            --primary-pink: #E8A5A5;
+            --light-pink: #FADCD9;
+            --dark-red: #6D3B47;
+            --text-dark: #332126;
+            --text-light: #7A656B;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--dark-red);
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        p {
+            color: var(--text-light);
+            max-width: 600px;
+            line-height: 1.6;
+            z-index: 2;
+        }
+
+        .blob-bg {
+            position: absolute;
+            z-index: 0;
+            background-color: var(--light-pink);
+            border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+            width: 400px;
+            height: 400px;
+            opacity: 0.6;
+            transition: all 1s ease;
+        }
+
+        button {
+            background-color: var(--primary-pink);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-family: 'Montserrat', sans-serif;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(232, 165, 165, 0.4);
+            transition: transform 0.3s, background-color 0.3s, opacity 0.5s;
+            margin-top: 20px;
+            z-index: 10;
+            position: relative;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            background-color: #d18d8d;
+        }
+
+        /* Cambiamos la forma de ocultar para que el scroll no falle */
+        .seccion-oculta {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .seccion-visible {
+            display: flex;
+            opacity: 1;
+            animation: fadeIn 1s forwards;
+        }
+
+        .boton-oculto {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+        }
+
+        .boton-visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        /* === SECCIÓN 1: INICIO === */
+        #inicio .blob-bg { top: 10%; right: 10%; }
+        .seed-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+            z-index: 2;
+        }
+
+        /* === SECCIÓN 2: CUIDADO === */
+        #cuidado .blob-bg { left: -10%; top: 20%; background-color: #F4E1D1; }
+        .interaction-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            margin: 40px 0;
+            z-index: 10;
+        }
+        .tool { font-size: 4rem; cursor: pointer; transition: transform 0.3s; }
+        .tool:hover { transform: scale(1.1) rotate(-10deg); }
+        .plant { font-size: 5rem; transition: transform 1s ease, filter 1s ease; filter: grayscale(0.5); cursor: pointer; }
+        .plant:hover { transform: scale(1.05); }
+        .watering-anim { animation: waterPlant 1.5s forwards; }
+        .grow-anim { transform: scale(1.3); filter: grayscale(0); pointer-events: none; }
+
+        /* === SECCIÓN 3: RAÍCES === */
+        #raices .blob-bg { right: -5%; bottom: 10%; width: 500px; height: 500px; }
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 800px;
+            margin-top: 30px;
+            z-index: 10;
+        }
+        .card {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 20px 20px 50px 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.08); }
+        .card i { font-size: 2.5rem; margin-bottom: 15px; display: block; }
+        .card h3 { font-size: 1.2rem; margin: 0; }
+        .card p.mensaje-oculto { opacity: 0; max-height: 0; transition: all 0.5s ease; margin-top: 0; font-size: 0.9rem; }
+        .card.active { background-color: var(--primary-pink); color: white; }
+        .card.active h3, .card.active p.mensaje-oculto { color: white; }
+        .card.active p.mensaje-oculto { opacity: 1; max-height: 100px; margin-top: 15px; }
+
+        /* === SECCIÓN 4: FLORECIMIENTO === */
+        #florecimiento .blob-bg { width: 600px; height: 600px; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: var(--light-pink); }
+        .mensaje-final { background: rgba(255, 255, 255, 0.9); padding: 40px; border-radius: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.05); max-width: 600px; z-index: 10; }
+        .mensaje-final h2 { font-size: 2.5rem; margin-top: 0; }
+        .mensaje-final p { font-size: 1.1rem; color: var(--text-dark); }
+        .flower-final { font-size: 6rem; margin-bottom: -30px; z-index: 11; position: relative; }
+
+        /* === ANIMACIONES === */
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-15px); } 100% { transform: translateY(0px); } }
+        @keyframes waterPlant { 0% { transform: translate(0, 0) rotate(0deg); } 30% { transform: translate(20px, -30px) rotate(-30deg); } 70% { transform: translate(20px, -30px) rotate(-30deg); } 100% { transform: translate(0, 0) rotate(0deg); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        @media (max-width: 768px) {
+            .interaction-area { flex-direction: column; gap: 20px; }
+            .tool { font-size: 3rem; }
+            h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <section id="inicio">
+        <div class="blob-bg"></div>
+        <div class="seed-icon">🌰</div>
+        <h1>Cultivando el Amor Verdadero</h1>
+        <p>Todo gran amor comienza con un pequeño gesto, una semilla de cuidado. ¡Ayúdame a descubrir el jardín que tú creaste, Mamá!</p>
+        <button id="btn-comenzar">Comenzar el Viaje</button>
+    </section>
+
+    <section id="cuidado" class="seccion-oculta">
+        <div class="blob-bg"></div>
+        <h2>Tu Cuidado Paciente</h2>
+        <p>Toca la regadera para ayudar a este pequeño brote a crecer.</p>
+        
+        <div class="interaction-area">
+            <div id="regadera" class="tool">🚿</div>
+            <div id="brote" class="plant">🌱</div>
+        </div>
+        
+        <button id="btn-continuar-2" class="boton-oculto">Continuar creciendo</button>
+    </section>
+
+    <section id="raices" class="seccion-oculta">
+        <div class="blob-bg"></div>
+        <h2>Raíces Fuertes, Alas para Volar</h2>
+        <p>Descubre cada uno de mis recuerdos favoritos (Toca cada tarjeta para leer).</p>
+        
+        <div class="cards-container">
+            <div class="card">
+                <i>💖</i>
+                <h3>Tus Abrazos</h3>
+                <p class="mensaje-oculto">Tus abrazos que lo curan todo. Siempre han sido mi refugio más seguro.</p>
+            </div>
+            <div class="card">
+                <i>📖</i>
+                <h3>Tus Consejos</h3>
+                <p class="mensaje-oculto">Tus palabras, incluso las que no quería escuchar pero necesitaba. Mi guía constante.</p>
+            </div>
+            <div class="card">
+                <i>🕊️</i>
+                <h3>Tu Fe en Mí</h3>
+                <p class="mensaje-oculto">Tu fe inquebrantable. Siempre creíste en mis alas antes de que supiera volar.</p>
+            </div>
+            <div class="card">
+                <i>✨</i>
+                <h3>Tu Alegría</h3>
+                <p class="mensaje-oculto">Tu risa que ilumina cualquier día gris. El mejor sonido del mundo.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="florecimiento" class="seccion-oculta">
+        <div class="blob-bg"></div>
+        <div class="flower-final">🌸</div>
+        <div class="mensaje-final">
+            <h2>Tu Amor Ha Florecido</h2>
+            <p><strong>¡Feliz Día de la Madre!</strong></p>
+            <p>Gracias por ser mi luz, mi refugio y mi mayor inspiración. Todo lo bueno que hay en mí, es un reflejo de ti. Te amo muchísimo.</p>
+            <button id="btn-sorpresa" onclick="alert('¡Aquí puedes poner el enlace a un video, fotos o canción!')">Ver Sorpresa</button>
+        </div>
+    </section>
+
+    <script>
+        // Función mejorada para avanzar entre secciones
+        function avanzarA(idSeccion) {
+            const seccion = document.getElementById(idSeccion);
+            seccion.classList.remove('seccion-oculta');
+            seccion.classList.add('seccion-visible');
+            
+            // Damos tiempo a que el navegador dibuje el bloque antes de hacer scroll
+            setTimeout(() => {
+                seccion.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 150);
+        }
+
+        // 1. Botón Comenzar
+        document.getElementById('btn-comenzar').addEventListener('click', () => {
+            avanzarA('cuidado');
+        });
+
+        // 2. Interacción de la Regadera (funciona tocando la regadera o el brote)
+        const regadera = document.getElementById('regadera');
+        const brote = document.getElementById('brote');
+        const btnContinuar2 = document.getElementById('btn-continuar-2');
+        let regado = false;
+
+        function regarPlanta() {
+            if (regado) return;
+            regado = true;
+            
+            regadera.classList.add('watering-anim');
+            
+            setTimeout(() => {
+                brote.classList.add('grow-anim');
+                brote.innerText = '🌿'; 
+                btnContinuar2.classList.remove('boton-oculto');
+                btnContinuar2.classList.add('boton-visible');
+            }, 1000);
+        }
+
+        regadera.addEventListener('click', regarPlanta);
+        brote.addEventListener('click', regarPlanta); // Respaldo por si tocan la planta
+
+        btnContinuar2.addEventListener('click', () => {
+            avanzarA('raices');
+        });
+
+        // 3. Interacción de las Tarjetas de Recuerdos
+        const cards = document.querySelectorAll('.card');
+        let tarjetasActivadas = 0;
+
+        cards.forEach(card => {
+            card.addEventListener('click', () => {
+                if (!card.classList.contains('active')) {
+                    card.classList.add('active');
+                    tarjetasActivadas++;
+                    
+                    if (tarjetasActivadas === cards.length) {
+                        setTimeout(() => {
+                            avanzarA('florecimiento');
+                            setTimeout(lanzarConfeti, 500); // Lanza el confeti al llegar al final
+                        }, 800); 
+                    }
+                }
+            });
+        });
+
+        // 4. Efecto de Confeti
+        function lanzarConfeti() {
+            var duration = 3 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 }; // Z-index alto asegurado
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                var particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount,
+                    origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+                    colors: ['#E8A5A5', '#FADCD9', '#ffffff']
+                }));
+                confetti(Object.assign({}, defaults, { particleCount,
+                    origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+                    colors: ['#E8A5A5', '#FADCD9', '#ffffff']
+                }));
+            }, 250);
+        }
+    </script>
+</body>
+</html>
